@@ -1,5 +1,7 @@
 package com.jorgechavezrnd.kotlinmpproject.presentation
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.jorgechavezrnd.kotlinmpproject.domain.ExpenseRepository
 import com.jorgechavezrnd.kotlinmpproject.model.Expense
 import com.jorgechavezrnd.kotlinmpproject.model.ExpenseCategory
@@ -7,8 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import moe.tlaster.precompose.viewmodel.ViewModel
-import moe.tlaster.precompose.viewmodel.viewModelScope
 
 data class ExpensesUiState (
     val expenses: List<Expense> = emptyList(),

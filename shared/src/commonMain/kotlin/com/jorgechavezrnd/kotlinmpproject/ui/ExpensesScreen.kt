@@ -132,7 +132,7 @@ fun ExpensesItem(expense: Expense, onExpenseClick: (expense: Expense) -> Unit) {
             ) {
                 Image(
                     modifier = Modifier.padding(10.dp),
-                    imageVector = expense.icon,
+                    imageVector = expense.category.icon,
                     colorFilter = ColorFilter.tint(Color.White),
                     contentScale = ContentScale.Crop,
                     contentDescription = "Imagen Icono Expense Item"

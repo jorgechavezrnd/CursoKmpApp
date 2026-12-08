@@ -4,41 +4,41 @@ import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.jorgechavezrnd.kotlinmpproject.data.ExpenseManager
 import com.jorgechavezrnd.kotlinmpproject.data.ExpenseRepoImpl
 import com.jorgechavezrnd.kotlinmpproject.getColorsTheme
 import com.jorgechavezrnd.kotlinmpproject.presentation.ExpensesViewModel
 import com.jorgechavezrnd.kotlinmpproject.ui.ExpensesDetailScreen
 import com.jorgechavezrnd.kotlinmpproject.ui.ExpensesScreen
-import moe.tlaster.precompose.flow.collectAsStateWithLifecycle
-import moe.tlaster.precompose.navigation.NavHost
-import moe.tlaster.precompose.navigation.Navigator
-import moe.tlaster.precompose.navigation.path
-import moe.tlaster.precompose.viewmodel.viewModel
 
 @Composable
-fun Navigation(navigator: Navigator, modifier: Modifier = Modifier) {
+fun Navigation(navController: NavHostController, modifier: Modifier = Modifier) {
     val colors = getColorsTheme()
-    val viewModel = viewModel(modelClass = ExpensesViewModel::class) {
-        ExpensesViewModel(ExpenseRepoImpl(ExpenseManager))
-    }
+    // TODO: reemplazar por koinViewModel<ExpensesViewModel>() cuando se configure Koin
+    val viewModel = viewModel { ExpensesViewModel(ExpenseRepoImpl(ExpenseManager)) }
 
     NavHost(
-        modifier = modifier.background(colors.backgroundColor),
-        navigator = navigator,
-        initialRoute = "/home"
+        navController = navController,
+        startDestination = HomeRoute,
+        modifier = modifier.background(colors.backgroundColor)
     ) {
-        scene(route = "/home") {
+        composable<HomeRoute> {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-            ExpensesScreen(uiState) {expense ->
-                navigator.navigate("/addExpenses/${expense.id}")
+            ExpensesScreen(uiState) { expense ->
+                navController.navigate(ExpenseDetailRoute(id = expense.id))
             }
         }
 
-        scene(route = "/addExpenses/{id}?") { backStackEntry ->
-            val idFromPath = backStackEntry.path<Long>("id")
-            val expenseToEditOrAdd = idFromPath?.let { id -> viewModel.getExpenseWithID(id) }
+        composable<ExpenseDetailRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<ExpenseDetailRoute>()
+            val expenseToEditOrAdd = route.id?.let { id -> viewModel.getExpenseWithID(id) }
 
             ExpensesDetailScreen(expenseToEdit = expenseToEditOrAdd, categoryList = viewModel.getCategories()) { expense ->
                 if (expenseToEditOrAdd == null) {
@@ -46,7 +46,7 @@ fun Navigation(navigator: Navigator, modifier: Modifier = Modifier) {
                 } else {
                     viewModel.editExpense(expense)
                 }
-                navigator.popBackStack()
+                navController.popBackStack()
             }
         }
     }
