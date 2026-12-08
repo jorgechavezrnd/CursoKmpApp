@@ -17,7 +17,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -30,7 +29,6 @@ import com.jorgechavezrnd.kotlinmpproject.navigation.ExpenseDetailRoute
 import com.jorgechavezrnd.kotlinmpproject.navigation.Navigation
 
 @Composable
-@Preview
 fun App() {
     val colors = getColorsTheme()
 

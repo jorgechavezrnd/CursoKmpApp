@@ -5,23 +5,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.jorgechavezrnd.kotlinmpproject.data.ExpenseManager
-import com.jorgechavezrnd.kotlinmpproject.data.ExpenseRepoImpl
 import com.jorgechavezrnd.kotlinmpproject.getColorsTheme
 import com.jorgechavezrnd.kotlinmpproject.presentation.ExpensesViewModel
 import com.jorgechavezrnd.kotlinmpproject.ui.ExpensesDetailScreen
 import com.jorgechavezrnd.kotlinmpproject.ui.ExpensesScreen
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun Navigation(navController: NavHostController, modifier: Modifier = Modifier) {
     val colors = getColorsTheme()
-    // TODO: reemplazar por koinViewModel<ExpensesViewModel>() cuando se configure Koin
-    val viewModel = viewModel { ExpensesViewModel(ExpenseRepoImpl(ExpenseManager)) }
+    val viewModel = koinViewModel<ExpensesViewModel>()
 
     NavHost(
         navController = navController,
