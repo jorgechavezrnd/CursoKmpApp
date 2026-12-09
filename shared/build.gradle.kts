@@ -6,9 +6,13 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -44,6 +48,9 @@ kotlin {
 
             // Koin
             implementation(libs.koin.android)
+
+            // SQLDelight
+            implementation(libs.sqldelight.android.driver)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -65,9 +72,13 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
+
+            // SQLDelight
+            implementation(libs.sqldelight.coroutines.extensions)
         }
         iosMain.dependencies {
-            //iOS dependencies
+            // SQLDelight
+            implementation(libs.sqldelight.native.driver)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -77,6 +88,14 @@ kotlin {
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
+        }
+    }
+}
+
+sqldelight {
+    databases {
+        create("ExpenseDatabase") {
+            packageName.set("com.jorgechavezrnd.kotlinmpproject.database")
         }
     }
 }

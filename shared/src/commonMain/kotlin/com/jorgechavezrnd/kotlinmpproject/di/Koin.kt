@@ -8,6 +8,6 @@ import org.koin.dsl.includes
 fun initKoin(configuration: KoinAppDeclaration? = null) {
     startKoin {
         includes(configuration)
-        modules(appModule)
+        modules(appModule, platformModule)
     }
 }
