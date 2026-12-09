@@ -86,6 +86,10 @@ kotlin {
             // Koin
             implementation(libs.koin.test)
         }
+        getByName("androidHostTest").dependencies {
+            // SQLDelight (base de datos en memoria para tests)
+            implementation(libs.sqldelight.sqlite.driver)
+        }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
         }

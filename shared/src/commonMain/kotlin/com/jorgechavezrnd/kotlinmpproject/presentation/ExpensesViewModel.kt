@@ -5,9 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.jorgechavezrnd.kotlinmpproject.domain.ExpenseRepository
 import com.jorgechavezrnd.kotlinmpproject.model.Expense
 import com.jorgechavezrnd.kotlinmpproject.model.ExpenseCategory
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class ExpensesUiState (
@@ -16,52 +17,29 @@ data class ExpensesUiState (
 )
 
 class ExpensesViewModel(private val repo: ExpenseRepository) : ViewModel() {
-    private val _uiState = MutableStateFlow(ExpensesUiState())
-    val uiState = _uiState.asStateFlow()
-    private val allExpenses = repo.getAllExpenses()
 
-    init {
-        getAllExpense()
-    }
-
-    private fun getAllExpense() {
-        viewModelScope.launch {
-            updateState()
-        }
-    }
+    val uiState: StateFlow<ExpensesUiState> = repo.getAllExpenses()
+        .map { expenses -> ExpensesUiState(expenses, expenses.sumOf { it.amount }) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = ExpensesUiState()
+        )
 
     fun addExpense(expense: Expense) {
-        viewModelScope.launch {
-            repo.addExpense(expense)
-            updateState()
-        }
+        viewModelScope.launch { repo.addExpense(expense) }
     }
 
     fun editExpense(expense: Expense) {
-        viewModelScope.launch {
-            repo.editExpense(expense)
-            updateState()
-        }
+        viewModelScope.launch { repo.editExpense(expense) }
     }
 
     fun deleteExpense(expense: Expense) {
-        viewModelScope.launch {
-            repo.deleteExpense(expense)
-            updateState()
-        }
+        viewModelScope.launch { repo.deleteExpense(expense) }
     }
 
-    private fun updateState() {
-        _uiState.update { state ->
-            state.copy(expenses = allExpenses, total = allExpenses.sumOf { it.amount })
-        }
-    }
+    fun getExpenseWithID(id: Long): Expense? =
+        uiState.value.expenses.find { it.id == id }
 
-    fun getExpenseWithID(id: Long): Expense {
-        return allExpenses.first { it.id == id }
-    }
-
-    fun getCategories(): List<ExpenseCategory> {
-        return repo.getCategories()
-    }
+    fun getCategories(): List<ExpenseCategory> = repo.getCategories()
 }

@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.jorgechavezrnd.kotlinmpproject.data.ExpenseManager
 import com.jorgechavezrnd.kotlinmpproject.presentation.ExpensesUiState
 import com.jorgechavezrnd.kotlinmpproject.ui.AllExpensesHeader
 import com.jorgechavezrnd.kotlinmpproject.ui.ExpenseAmount
@@ -35,7 +34,7 @@ private fun AllExpensesHeaderPreview() {
 @Composable
 private fun ExpensesItemPreview() {
     Box(modifier = Modifier.padding(8.dp)) {
-        ExpensesItem(expense = ExpenseManager.fakeExpenseList[0], onExpenseClick = {})
+        ExpensesItem(expense = previewExpenses[0], onExpenseClick = {})
     }
 }
 
@@ -44,8 +43,8 @@ private fun ExpensesItemPreview() {
 private fun ExpensesScreenPreview() {
     ExpensesScreen(
         uiState = ExpensesUiState(
-            expenses = ExpenseManager.fakeExpenseList,
-            total = 1052.2
+            expenses = previewExpenses,
+            total = previewExpenses.sumOf { it.amount }
         ), onExpenseClick = {})
 }
 
